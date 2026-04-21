@@ -1,4 +1,4 @@
-# Data Governance & Risk Control Framework: Bank Customer Churn Analysis
+# pii-sentinel: Bank Customer Churn Governance Framework
 
 ![Status](https://img.shields.io/badge/Status-Active-brightgreen)
 ![Compliance](https://img.shields.io/badge/Compliance-GDPR%20%7C%20PII-blue)
@@ -55,7 +55,7 @@ The dataset under governance scope contains the following fields representing an
 ## Project Structure
 
 ```
-Data-Governance-Tool/
+pii-sentinel/
 ├── README.md                          # Project overview and usage instructions
 ├── docs/
 │   ├── data_dictionary.md             # Data classification and sensitivity catalogue
@@ -140,5 +140,5 @@ This project is licensed under the MIT License. It is intended for portfolio and
 
 ---
 
-*Maintained by: Data Governance & Architecture Practice*
+*Maintained by: pii-sentinel*
 *Classification: Internal Use — Portfolio Artefact*

@@ -1,4 +1,4 @@
-# Risk Remediation Register — Bank Customer Churn Dataset
+# Risk Remediation Register — pii-sentinel
 
 **Document Classification:** Internal — Data Governance Artefact
 **Framework Reference:** ISO/IEC 27001 | GDPR Art. 32 | BCBS 239 | Enterprise Risk Management Policy v2.4

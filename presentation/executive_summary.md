@@ -1,5 +1,5 @@
-# Executive Summary — Data Governance & Risk Control Framework
-## Bank Customer Churn Analysis
+# Executive Summary — pii-sentinel
+## Bank Customer Churn Governance Framework
 
 **Classification:** Internal — Executive Briefing
 **Audience:** Data Governance Lead | Head of Data & Analytics | Chief Risk Officer
@@ -18,7 +18,7 @@ This framework was designed to answer a fundamental question that every Data Gov
 
 ## What This Framework Delivers
 
-The **Data Governance & Risk Control Framework for Bank Customer Churn Analysis** establishes three integrated governance layers across the data lifecycle:
+The **pii-sentinel framework** establishes three integrated governance layers across the data lifecycle:
 
 **1. Data Classification & Sensitivity Management**
 Every field in the dataset has been formally classified by sensitivity level — from Public to PII — with documented governance policies aligned to GDPR Article 4. Fields such as `Surname` and `CustomerId` are designated as requiring mandatory tokenisation and masking before any non-production use. This classification is not advisory; it is a binding governance artefact that constrains how downstream teams may consume the data.
@@ -52,6 +52,6 @@ The framework includes a deployable Python-based governance audit module (`gover
 
 ---
 
-*Prepared by: Data Governance & Architecture Practice*
+*Prepared by: pii-sentinel*
 *Distribution: Data Governance Lead, Head of Data & Analytics, Chief Risk Officer*
 *Classification: Internal*

@@ -2,9 +2,9 @@
 governance_check.py
 ───────────────────────────────────────────────────────────────────────────────
 Automated PII Audit & Compliance Validation Module
-Bank Customer Churn — Data Governance & Risk Control Framework
+Bank Customer Churn — pii-sentinel
 
-Author  : Data Governance & Architecture Practice
+Author  : pii-sentinel
 Version : 1.0.0
 Date    : April 2026
 

@@ -1,4 +1,4 @@
-# Data Dictionary — Bank Customer Churn Dataset
+# Data Dictionary — pii-sentinel
 
 **Document Classification:** Internal — Data Governance Artefact
 **Framework Reference:** GDPR Article 4 | Enterprise Data Classification Policy v3.1
