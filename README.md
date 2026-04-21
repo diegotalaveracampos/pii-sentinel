@@ -3,6 +3,7 @@
 ![Status](https://img.shields.io/badge/Status-Active-brightgreen)
 ![Compliance](https://img.shields.io/badge/Compliance-GDPR%20%7C%20PII-blue)
 ![Python](https://img.shields.io/badge/Python-3.9%2B-blue)
+![Tests](https://img.shields.io/badge/Tests-27%20passed-brightgreen)
 ![License](https://img.shields.io/badge/License-MIT-lightgrey)
 
 ---
@@ -141,6 +142,35 @@ INFO | AUDIT PASSED: No plain-text PII fields detected. Dataset is compliant for
 | Data Dictionary | `docs/data_dictionary.md` | Field-level sensitivity classification |
 | Risk Register | `docs/risk_remediation.md` | Risk catalogue with remediation controls |
 | Executive Summary | `presentation/executive_summary.md` | Stakeholder-facing governance overview |
+
+### Running the Tests
+
+The test suite validates all governance controls end-to-end against the real dataset:
+
+```bash
+python -m pytest tests/ -v
+```
+
+**Expected output:**
+
+```
+collected 27 items
+
+tests/test_governance.py::TestDetectPiiPlainText::test_plain_text_pii_triggers_violations PASSED
+tests/test_governance.py::TestDetectPiiPlainText::test_masked_df_passes_clean PASSED
+...
+tests/test_governance.py::TestRunPreprocessingPipeline::test_pipeline_output_passes_audit PASSED
+tests/test_governance.py::TestRunPreprocessingPipeline::test_pipeline_preserves_column_count PASSED
+
+============================== 27 passed in 1.31s ==============================
+```
+
+Key test coverage:
+
+| Module | Tests | Coverage |
+|---|---|---|
+| `governance_check.py` | 10 | PII detection, breach/pass/error exit codes, edge cases |
+| `preprocess.py` | 17 | Tokenisation format, masking, immutability, end-to-end pipeline |
 
 ---
 
