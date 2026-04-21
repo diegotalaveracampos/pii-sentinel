@@ -40,6 +40,7 @@ Escalation Trigger     : COMPLIANCE BREACH → DGO notification within 24h SLA
 ───────────────────────────────────────────────────────────────────────────────
 """
 
+import re
 import sys
 import logging
 import os
@@ -90,21 +91,30 @@ PII_COLUMNS: list[str] = [
     "CustomerId",   # Unique linkage key to CIF — GDPR Art. 4(1) — Category: PII/Confidential
 ]
 
-# ─── Tokenisation Detection Heuristics ─────────────────────────────────────────
-# A tokenised or masked value is expected to NOT resemble natural language.
-# The following heuristics determine whether a string value appears to be
-# plain-text PII rather than a tokenised surrogate:
+# ─── Approved Remediation Signatures ──────────────────────────────────────────
+# The audit engine recognises two approved remediation formats produced by
+# src/preprocess.py. Values matching these patterns are considered compliant;
+# all other non-null values are treated as plain-text PII and flagged.
 #
-#   1. The column is present in the loaded DataFrame (i.e., was not dropped
-#      or renamed during preprocessing).
-#   2. The column contains at least one non-null value.
-#   3. The values do NOT match a known tokenisation format.
+#   HMAC_SHA256_PATTERN — matches the 64-character lowercase hex digest produced
+#     by CTL-001-A tokenisation (HMAC-SHA256). Any CustomerId value that does NOT
+#     match this pattern is a plain-text identifier and constitutes a breach.
 #
-# NOTE: This script uses a conservative heuristic — if the column is present
-# and non-empty, it is flagged as plain-text PII. A production implementation
-# would apply regex pattern matching against known token formats (e.g.,
-# UUID v4, HMAC-SHA256 hex digest) to distinguish tokenised from plain text.
-# This simplified approach is appropriate for a governance audit gate.
+#   MASKED_SENTINEL — the literal string written by CTL-001-B masking. Any
+#     Surname value that is not this exact sentinel is a plain-text surname.
+
+_HMAC_SHA256_PATTERN: re.Pattern = re.compile(r'^[0-9a-f]{64}$')
+_MASKED_SENTINEL: str = "MASKED"
+
+# Field-level compliance validators.
+# Keys must match entries in PII_COLUMNS.
+# Each value is a callable(series) -> bool: True means the column is COMPLIANT.
+_FIELD_VALIDATORS: dict = {
+    "CustomerId": lambda s: s.dropna().astype(str).apply(
+        lambda v: bool(_HMAC_SHA256_PATTERN.match(v))
+    ).all(),
+    "Surname": lambda s: (s.dropna().astype(str) == _MASKED_SENTINEL).all(),
+}
 
 
 def detect_pii_plain_text(df: pd.DataFrame) -> list[str]:
@@ -172,25 +182,36 @@ def detect_pii_plain_text(df: pd.DataFrame) -> list[str]:
             violations.append(col)
             continue
 
-        # Check 3: Sample value inspection.
-        # Extract a sample of non-null values for logging context.
-        # IMPORTANT: Do NOT log actual PII values. Log only metadata about
-        # the values (count, data type) to avoid compounding the compliance risk
-        # by writing PII into log files.
-        sample_count = min(5, non_null_count)
+        # Check 3: Format validation against approved remediation signature.
+        # A compliant column must contain ONLY values that match the approved
+        # remediation format defined in _FIELD_VALIDATORS.
+        #
+        # - CustomerId: every value must be a 64-char HMAC-SHA256 hex token.
+        # - Surname:    every value must be the literal sentinel "MASKED".
+        #
+        # IMPORTANT: Do NOT log raw field values. Log only structural metadata
+        # (row count, dtype) to avoid writing PII into audit logs — which would
+        # itself compound the compliance breach being detected.
+        validator = _FIELD_VALIDATORS.get(col)
+        if validator is not None and validator(df[col]):
+            # All values match the approved remediation format — compliant.
+            logger.info(
+                "Column '%s': %d non-null value(s) present. "
+                "Format validation PASSED — approved remediation signature detected. "
+                "No plain-text PII exposure.",
+                col,
+                non_null_count,
+            )
+            continue
+
+        # Values are present but do NOT match any approved remediation format.
+        # This indicates the column contains plain-text PII.
         logger.debug(
-            "Column '%s': %d non-null values present. "
-            "Sample size for audit: %d record(s). "
-            "Data type: %s. "
-            "Plain-text PII flagged.",
+            "Column '%s': %d non-null value(s) present. "
+            "Format validation FAILED — plain-text PII pattern detected.",
             col,
             non_null_count,
-            sample_count,
-            df[col].dtype,
         )
-
-        # This column is present, non-null, and un-tokenised. Register as a
-        # compliance violation.
         violations.append(col)
 
     return violations
