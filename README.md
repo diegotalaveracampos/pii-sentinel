@@ -4,7 +4,28 @@
 ![Compliance](https://img.shields.io/badge/Compliance-GDPR%20%7C%20PII-blue)
 ![Python](https://img.shields.io/badge/Python-3.9%2B-blue)
 ![Tests](https://img.shields.io/badge/Tests-27%20passed-brightgreen)
+![CI](https://github.com/diegotalaveracampos/pii-sentinel/actions/workflows/ci.yml/badge.svg)
 ![License](https://img.shields.io/badge/License-MIT-lightgrey)
+
+---
+
+## Quick Start — No Kaggle Account Required
+
+A 10-row PII-remediated sample dataset is included in the repository. Clone and run the full pipeline immediately:
+
+```bash
+git clone https://github.com/diegotalaveracampos/pii-sentinel.git
+cd pii-sentinel
+pip install -r requirements.txt
+
+# Run compliance audit on the included sample
+python src/governance_check.py data/churn_sample_masked.csv
+
+# Run full test suite
+python -m pytest tests/ -v
+```
+
+> To run against the full 10,000-row dataset, download `churn_raw.csv` from [Kaggle](https://www.kaggle.com/datasets/shantanudhakadd/bank-customer-churn-prediction), place it in `data/`, then run `python src/preprocess.py`.
 
 ---
 

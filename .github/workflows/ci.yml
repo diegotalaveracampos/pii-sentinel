@@ -1,0 +1,44 @@
+name: CI — pii-sentinel
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    name: Pytest — Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.11", "3.13"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # The sample masked dataset (10 rows, PII-remediated) is included in the
+      # repository to allow CI to run the full integration test suite without
+      # requiring the raw Kaggle dataset. It is copied to the path expected by
+      # the real-data test fixtures.
+      - name: Prepare sample dataset for integration tests
+        run: |
+          cp data/churn_sample_masked.csv data/churn_masked.csv
+
+      - name: Run governance audit on sample (smoke test)
+        run: |
+          python src/governance_check.py data/churn_masked.csv
+
+      - name: Run full test suite
+        run: |
+          python -m pytest tests/ -v --tb=short

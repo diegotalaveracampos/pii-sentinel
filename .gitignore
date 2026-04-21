@@ -6,8 +6,10 @@ __pycache__/
 
 # Data files — raw (unmasked) data must NEVER be committed to version control.
 # PII exposure via source control is a GDPR Art. 32 violation.
+# Exception: churn_sample_masked.csv is PII-remediated and safe to commit.
 data/churn_raw.csv
-data/*.csv
+data/churn_masked.csv
+!data/churn_sample_masked.csv
 
 # Jupyter notebook checkpoints
 .ipynb_checkpoints/
