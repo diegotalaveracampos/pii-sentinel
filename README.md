@@ -52,16 +52,37 @@ The dataset under governance scope contains the following fields representing an
 
 ---
 
+## Dataset Source
+
+The dataset used in this project is publicly available on Kaggle:
+
+> **[Bank Customer Churn Prediction — Kaggle](https://www.kaggle.com/datasets/shantanudhakadd/bank-customer-churn-prediction)**
+
+The raw file (`churn_raw.csv`) is **intentionally excluded from this repository** via `.gitignore`. Committing plain-text PII to version control constitutes a GDPR Art. 32 violation. To reproduce the full pipeline:
+
+1. Download the dataset from Kaggle and save it as `data/churn_raw.csv`.
+2. Run the remediation pipeline: `python src/preprocess.py`
+3. Run the compliance audit: `python src/governance_check.py data/churn_masked.csv`
+
+---
+
 ## Project Structure
 
 ```
 pii-sentinel/
 ├── README.md                          # Project overview and usage instructions
+├── requirements.txt                   # Python dependencies
+├── .gitignore                         # Excludes raw PII data from version control
 ├── docs/
 │   ├── data_dictionary.md             # Data classification and sensitivity catalogue
 │   └── risk_remediation.md            # Risk register with compensatory controls
 ├── src/
-│   └── governance_check.py            # Automated PII audit and compliance validation module
+│   ├── governance_check.py            # Automated PII audit and compliance validation module
+│   └── preprocess.py                  # PII remediation pipeline (tokenisation + masking)
+├── notebooks/
+│   └── churn_eda.ipynb                # Governance-gated exploratory data analysis
+├── tests/
+│   └── test_governance.py             # Pytest suite — 27 tests covering all modules
 └── presentation/
     └── executive_summary.md           # Executive-level governance framework summary
 ```
@@ -74,6 +95,7 @@ pii-sentinel/
 |---|---|---|
 | Python | 3.9+ | Core scripting and automation |
 | Pandas | 2.x | Data ingestion, profiling, and column-level inspection |
+| pytest | 8.x | Automated test suite (27 tests) |
 | Markdown | — | Structured documentation (data dictionary, risk register) |
 | Git | 2.x+ | Version control and audit trail for governance artefacts |
 
@@ -83,10 +105,10 @@ pii-sentinel/
 
 ### Prerequisites
 
-Ensure Python 3.9 or later is installed. Install the required dependency:
+Ensure Python 3.9 or later is installed. Install all dependencies:
 
 ```bash
-pip install pandas
+pip install -r requirements.txt
 ```
 
 ### Running the Governance Audit
